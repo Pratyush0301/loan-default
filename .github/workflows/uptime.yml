@@ -1,0 +1,16 @@
+# Daily check of the hosted site. Set the repository variable SITE_URL to switch it on.
+name: Uptime
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  health:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check (a sleeping free service needs about a minute to wake)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: curl --fail --retry 5 --retry-delay 30 --retry-all-errors --max-time 90 "$SITE_URL/api/health"

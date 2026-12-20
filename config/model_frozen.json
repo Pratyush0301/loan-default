@@ -1,0 +1,24 @@
+{
+ "spec": {
+  "model": "scorecard A: logistic regression on 8 bands per number, application fields only",
+  "C": 0.3,
+  "calibration": "level shift to the default rate of the last training year",
+  "challenger": {
+   "learning_rate": 0.05,
+   "min_samples_leaf": 100,
+   "l2_regularization": 1.0,
+   "max_iter": 100,
+   "max_leaf_nodes": 16
+  },
+  "decline_rule": "decline loans whose frozen risk is at or above the 80th percentile of training risk"
+ },
+ "sha256": {
+  "src/loandefault/data.py": "d9190f08623935a912aeb6a7ebc3d1a9ce594d83539dcef6b0a2c83343bcdd79",
+  "src/loandefault/features.py": "d553c2c7e3858daf34996f751a2f9e8b19f2a0a711bf41e1a15ee259f1e318aa",
+  "src/loandefault/models.py": "975de38245410789bd9c74a10e59af553caf0703f6633f636b5003745a44ee66",
+  "src/loandefault/metrics.py": "2b23d2c62ca204b266680b3b655718b21ef3fe2d2b0ba4513f5f2cd8a26d8c4e",
+  "src/loandefault/splits.py": "dada1a6762f027f988a9d0a3f2e013a051cccabb43d0226f4c6b271426a58a1e",
+  "config/bondora.yaml": "7abc2a662c4d0a867c657dfb1b0c1fb6cb86bf389c5391869e2df100ef880942",
+  "data/processed/loans.csv": "a1f821dca1eaeca521de1085246c16b3186c82daee15e134802a2bfc9a7d701d"
+ }
+}

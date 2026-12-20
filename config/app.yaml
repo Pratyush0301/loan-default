@@ -1,0 +1,10 @@
+# Business-layer settings (kept apart from bondora.yaml, which is frozen with the model).
+assumptions:
+  lgd: 0.67                 # share of exposure lost on a default; scenario, not modelled (gate 2 failed)
+  cost_of_funds: 0.03       # yearly, on outstanding balance
+  horizon_months: 12
+  lgd_grid: [0.4, 0.5, 0.6, 0.67, 0.75, 0.85, 1.0]
+  cost_grid: [0.0, 0.02, 0.04, 0.06, 0.08]
+decline_shares: {max: 0.7, step: 0.01}
+psi: {moderate: 0.1, significant: 0.25}     # conventional rules of thumb
+monitor: {first_quarter: "2018Q1", placeholder_share: 0.5, constant_share: 0.95, lag_quarters: 4}

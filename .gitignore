@@ -1,0 +1,12 @@
+data/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+STATE.md
+node_modules/
+dist/
+deploy/bundle/
+.venv/
+*.pyc
+*.egg-info/
+build/

@@ -1,0 +1,191 @@
+# Column map for the Bondora loan file (IEEE DataPort copy). A different dataset (for example an
+# Indian lender's) needs its own file like this one; the code reads only this map.
+dataset: bondora
+raw_file: data/raw/bondora/Bondora_dataset/Bondora_raw.csv
+id: LoanId
+snapshot: ReportAsOfEOD
+issue_date: LoanDate
+default_date: DefaultDate
+window_months: 12          # default within this many months of issue
+train_from_year: 2013
+groups:
+  # Dropped from everything we keep: can identify a person or add nothing.
+  identifiers_dropped: [LoanNumber, UserName, DateOfBirth, City, County]
+  # Kept for fairness checks. Whether any is a model input is decided in Milestone 2.
+  protected: [Age, Gender]
+  # Known when the loan is decided or issued.
+  application:
+    - NewCreditCustomer
+    - ApplicationSignedHour
+    - ApplicationSignedWeekday
+    - VerificationType
+    - LanguageCode
+    - Country
+    - AppliedAmount
+    - Amount
+    - LoanDuration
+    - MonthlyPayment
+    - UseOfLoan
+    - Education
+    - MaritalStatus
+    - NrOfDependants
+    - EmploymentStatus
+    - EmploymentDurationCurrentEmployer
+    - EmploymentPosition
+    - WorkExperience
+    - OccupationArea
+    - HomeOwnershipType
+    - IncomeFromPrincipalEmployer
+    - IncomeFromPension
+    - IncomeFromFamilyAllowance
+    - IncomeFromSocialWelfare
+    - IncomeFromLeavePay
+    - IncomeFromChildSupport
+    - IncomeOther
+    - IncomeTotal
+    - ExistingLiabilities
+    - LiabilitiesTotal
+    - RefinanceLiabilities
+    - DebtToIncome
+    - FreeCash
+    - MonthlyPaymentDay
+    - NoOfPreviousLoansBeforeLoan
+    - AmountOfPreviousLoansBeforeLoan
+    - PreviousRepaymentsBeforeLoan
+    - PreviousEarlyRepaymentsBefoleLoan
+    - PreviousEarlyRepaymentsCountBeforeLoan
+    - CreditScoreEsMicroL
+    - CreditScoreEsEquifaxRisk
+    - CreditScoreFiAsiakasTietoRiskGrade
+    - CreditScoreEeMini
+  # The lender's own pricing and risk model at listing time: benchmarks, not inputs.
+  lender_model:
+    - Interest
+    - Rating
+    - Rating_V0
+    - Rating_V1
+    - Rating_V2
+    - EL_V0
+    - EL_V1
+    - ExpectedLoss
+    - LossGivenDefault
+    - ExpectedReturn
+    - ProbabilityOfDefault
+    - ModelVersion
+  # Loss outcomes after default: used only to study loss given default (Milestone 4).
+  loss:
+    - EAD1
+    - EAD2
+    - PrincipalRecovery
+    - InterestRecovery
+    - RecoveryStage
+    - StageActiveSince
+    - PlannedPrincipalPostDefault
+    - PlannedInterestPostDefault
+  # Before issue but after the approval decision (investor funding, listing timeline).
+  not_at_decision:
+    - ListedOnUTC
+    - BiddingStartedOn
+    - BidsPortfolioManager
+    - BidsApi
+    - BidsManual
+    - LoanApplicationStartedDate
+  # What happened after issue (including fields rewritten by rescheduling): never model inputs.
+  after_issue:
+    - ContractEndDate
+    - FirstPaymentDate
+    - MaturityDate_Original
+    - MaturityDate_Last
+    - ActiveScheduleFirstPaymentReached
+    - PlannedPrincipalTillDate
+    - PlannedInterestTillDate
+    - LastPaymentOn
+    - CurrentDebtDaysPrimary
+    - DebtOccuredOn
+    - CurrentDebtDaysSecondary
+    - DebtOccuredOnForSecondary
+    - PrincipalOverdueBySchedule
+    - Status
+    - Restructured
+    - ActiveLateCategory
+    - WorseLateCategory
+    - PrincipalPaymentsMade
+    - InterestAndPenaltyPaymentsMade
+    - PrincipalWriteOffs
+    - InterestAndPenaltyWriteOffs
+    - PrincipalBalance
+    - InterestAndPenaltyBalance
+    - GracePeriodStart
+    - GracePeriodEnd
+    - NextPaymentDate
+    - NextPaymentNr
+    - NrOfScheduledPayments
+    - ReScheduledOn
+    - PrincipalDebtServicingCost
+    - InterestAndPenaltyDebtServicingCost
+    - ActiveLateLastPaymentCategory
+
+# ---- Milestone 2: design fixed before any model comparison ----
+dev_years: [2014, 2017]
+test_year: 2018            # never read until the single locked run (Milestone 4)
+folds:
+  - {train: [2014, 2015], valid: 2016}
+  - {train: [2014, 2015, 2016], valid: 2017}
+availability: {years: [2014, 2018], max_missing: 0.05}   # a field must be filled in every year
+scorecard: {bins: 8, min_share: 0.01, C_grid: [0.003, 0.01, 0.03, 0.1, 0.3]}  # C chosen by log loss
+candidates:
+  numeric:
+    - AppliedAmount
+    - LoanDuration
+    - IncomeTotal
+    - ExistingLiabilities
+    - LiabilitiesTotal
+    - RefinanceLiabilities
+    - DebtToIncome
+    - FreeCash
+    - NrOfDependants
+    - NoOfPreviousLoansBeforeLoan
+    - AmountOfPreviousLoansBeforeLoan
+    - PreviousRepaymentsBeforeLoan
+    - PreviousEarlyRepaymentsBefoleLoan
+    - PreviousEarlyRepaymentsCountBeforeLoan
+    - CreditScoreEeMini
+  categorical:
+    - NewCreditCustomer
+    - VerificationType
+    - Country
+    - UseOfLoan
+    - Education
+    - EmploymentStatus
+    - EmploymentDurationCurrentEmployer
+    - EmploymentPosition
+    - WorkExperience
+    - OccupationArea
+    - HomeOwnershipType
+    - CreditScoreEsMicroL
+    - CreditScoreEsEquifaxRisk
+    - CreditScoreFiAsiakasTietoRiskGrade
+  derived: [loan_to_income, repay_proxy, liabilities_to_income, employer_share, welfare_share, pension_share]
+excluded_by_judgement:
+  Amount: partly set by investor funding, not known at the decision (AppliedAmount is used)
+  MonthlyPayment: contains the interest rate, so partly the lender's own pricing
+  MonthlyPaymentDay: administrative choice, no credit meaning
+  ApplicationSignedHour: process artefact, no credit meaning
+  ApplicationSignedWeekday: process artefact, no credit meaning
+  IncomeFromPrincipalEmployer: folded into the income shares
+  IncomeFromPension: folded into the income shares
+  IncomeFromFamilyAllowance: folded into total income
+  IncomeFromSocialWelfare: folded into the income shares
+  IncomeFromLeavePay: folded into total income
+  IncomeFromChildSupport: folded into total income
+  IncomeOther: folded into total income
+  LanguageCode: close proxy for ethnicity; kept for fairness checks
+  MaritalStatus: sensitive in lending; kept for fairness checks
+sensitivity_extra: [Age, MaritalStatus, LanguageCode]   # added only in a labelled sensitivity run
+
+# ---- Milestone 3: fixed before the challenger was fitted ----
+boosting:
+  fixed: {learning_rate: 0.05, min_samples_leaf: 100, l2_regularization: 1.0}
+  grid: {max_iter: [100, 200, 400], max_leaf_nodes: [8, 16]}   # chosen by mean validation log loss
+gate1_margin: 0.01          # AUC lead over scorecard A and the Rating, in both validation years
+gate2: {min_age_months: [36, 48, 60], max_gap: 0.02}   # recovery share of cohorts aged 36-48 vs 48-60 months
